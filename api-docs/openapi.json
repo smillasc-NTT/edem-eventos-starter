@@ -1,0 +1,108 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EDEM Eventos API",
+    "version": "1.0.0",
+    "description": "API REST mínima de eventos con persistencia en memoria. Esta especificación se mantiene a mano: actualízala al añadir o cambiar endpoints."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Comprobación de vida",
+        "responses": {
+          "200": {
+            "description": "La API responde",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "status": { "type": "string", "const": "ok" } } } } }
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "summary": "Lista de eventos ordenada por fecha",
+        "responses": {
+          "200": {
+            "description": "Lista de eventos",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Event" } } } }
+          }
+        }
+      },
+      "post": {
+        "summary": "Crea un evento",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EventInput" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Evento creado",
+            "headers": { "Location": { "description": "Ruta del evento creado", "schema": { "type": "string" } } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR (datos no válidos) o INVALID_JSON (cuerpo mal formado)",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
+    "/events/{id}": {
+      "get": {
+        "summary": "Detalle de un evento",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "evt-docker" } ],
+        "responses": {
+          "200": {
+            "description": "El evento",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EventInput": {
+        "type": "object",
+        "required": ["title", "date", "capacity"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 100, "description": "Se recortan los espacios de los extremos", "examples": ["Taller de IA"] },
+          "date": { "type": "string", "format": "date-time", "description": "ISO 8601, en el futuro", "examples": ["2030-03-01T16:00:00Z"] },
+          "capacity": { "type": "integer", "minimum": 1, "maximum": 1000, "examples": [20] }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "required": ["id", "title", "date", "capacity", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "date": { "type": "string", "format": "date-time" },
+          "capacity": { "type": "integer" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": {
+                "type": "array",
+                "items": { "type": "object", "properties": { "field": { "type": "string" }, "message": { "type": "string" } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+coverage/
+.env
+CLAUDE.local.md
+.claude/settings.local.json

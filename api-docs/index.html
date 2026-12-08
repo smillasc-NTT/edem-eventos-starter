@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDEM Eventos API</title>
+</head>
+<body>
+  <div id="app"></div>
+  <!-- Scalar se carga desde un CDN (hace falta internet); no añade dependencias npm. -->
+  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.83.0/dist/browser/standalone.js"></script>
+  <script>
+    // Sin telemetría ni los añadidos comerciales de Scalar (barra, IA, MCP).
+    Scalar.createApiReference('#app', {
+      url: '/docs/openapi.json',
+      servers: [{ url: window.location.origin }],
+      telemetry: false,
+      showDeveloperTools: 'never',
+      agent: { disabled: true },
+      mcp: { disabled: true },
+      withDefaultFonts: false,
+    });
+  </script>
+</body>
+</html>
